@@ -1,0 +1,107 @@
+[
+  {
+    "file": "01_northwind_clean.pdf",
+    "kind": "happy",
+    "expect": "APPROVED",
+    "expect_codes": [],
+    "title": "Clean invoice, exact PO match",
+    "story": "Northwind bills 3 office-supply lines against PO-4501. Different wording from the PO, same items. Everything reconciles.",
+    "scanned": false
+  },
+  {
+    "file": "02_meridian_sep_hours.pdf",
+    "kind": "happy",
+    "expect": "APPROVED",
+    "expect_codes": [],
+    "title": "Split PO: invoice 1 of 3 (96 hours)",
+    "story": "Meridian bills September consulting hours against a 240-hour PO. PO referenced in a sentence, not a field.",
+    "scanned": false
+  },
+  {
+    "file": "03_meridian_oct_hours.pdf",
+    "kind": "happy",
+    "expect": "APPROVED",
+    "expect_codes": [],
+    "title": "Split PO: invoice 2 of 3 (88 hours)",
+    "story": "October hours. Running total 184 of 240 hours: still inside the PO.",
+    "scanned": false
+  },
+  {
+    "file": "04_meridian_nov_hours.pdf",
+    "kind": "edge",
+    "expect": "ON_HOLD",
+    "expect_codes": [
+      "QTY_EXCEEDS_PO",
+      "PO_AMOUNT_EXCEEDED"
+    ],
+    "title": "Edge 1: split PO quietly over-billed",
+    "story": "72 hours is a perfectly normal invoice on its own. But 96 + 88 + 72 = 256 hours against a 240-hour PO. Only a system that remembers earlier invoices catches it.",
+    "scanned": false
+  },
+  {
+    "file": "05_northwind_resent_scan.pdf",
+    "kind": "edge",
+    "expect": "REJECTED",
+    "expect_codes": [
+      "DUPLICATE_INVOICE"
+    ],
+    "title": "Edge 2: disguised duplicate (scanned re-send)",
+    "story": "Northwind re-sends invoice #1 as a scanned 'payment reminder': new date, number printed as 'Invoice # 10482' instead of 'INV-010482', different file. A tired person pays it twice.",
+    "scanned": true
+  },
+  {
+    "file": "06_greenleaf_scan_no_po.pdf",
+    "kind": "edge",
+    "expect": "ON_HOLD",
+    "expect_codes": [
+      "PO_INFERRED"
+    ],
+    "title": "Edge 3: scanned, no PO number, tax baked into the price",
+    "story": "A crooked scan from a small vendor. No PO cited, and the price includes sales tax. The system must read it from the image, strip the tax, and work out which of the vendor's two open POs it belongs to.",
+    "scanned": true
+  },
+  {
+    "file": "07_brightpath_bank_change.pdf",
+    "kind": "edge",
+    "expect": "ON_HOLD",
+    "expect_codes": [
+      "BANK_DETAILS_CHANGED"
+    ],
+    "title": "Edge 4: perfect invoice, new bank account",
+    "story": "Matches PO-4502 to the cent. That is exactly what a payment-diversion fraudster makes sure of. The only tell: 'our banking details have changed'.",
+    "scanned": false
+  },
+  {
+    "file": "08_brightpath_price_creep.pdf",
+    "kind": "extra",
+    "expect": "ON_HOLD",
+    "expect_codes": [
+      "UNIT_PRICE_VARIANCE"
+    ],
+    "title": "Extra: unit price above PO",
+    "story": "20 monitors at $329 against a PO price of $310 (+6.1%, $380 overcharge). Routed to the buyer, not AP.",
+    "scanned": false
+  },
+  {
+    "file": "09_northwind_no_invoice_number.pdf",
+    "kind": "extra",
+    "expect": "ON_HOLD",
+    "expect_codes": [
+      "MISSING_INVOICE_NUMBER"
+    ],
+    "title": "Extra: no invoice number",
+    "story": "Everything matches PO-4505, but there is no invoice number, so it can't be duplicate-checked. A vendor email is drafted automatically.",
+    "scanned": false
+  },
+  {
+    "file": "10_quantum_unknown_vendor.pdf",
+    "kind": "extra",
+    "expect": "REJECTED",
+    "expect_codes": [
+      "VENDOR_NOT_FOUND"
+    ],
+    "title": "Extra: vendor we've never onboarded",
+    "story": "A plausible invoice from a print shop that isn't in the vendor master, citing a PO that doesn't exist.",
+    "scanned": false
+  }
+]

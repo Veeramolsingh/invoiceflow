@@ -1,0 +1,8 @@
+[
+  {"file": "phone_photo_brightpath.jpg", "expect": "REJECTED", "expect_codes": ["DUPLICATE_INVOICE"], "absent_codes": ["TAX_ID_MISMATCH"],
+   "why": "Phone photo (JPEG) of invoice #8. Must be caught as a duplicate across formats; a one-digit vision misread of the tax ID must not raise a fraud hold."},
+  {"file": "meeting_notes.pdf", "expect": "ON_HOLD", "expect_codes": ["NOT_AN_INVOICE"], "absent_codes": ["VENDOR_NOT_FOUND"],
+   "why": "A document that is not an invoice. One clear reason, not six misleading ones."},
+  {"file": "corrupt.pdf", "expect": "REJECTED", "expect_codes": ["FILE_UNREADABLE"], "absent_codes": [],
+   "why": "Bytes that are not a PDF. Must end in a decision, not a crash."}
+]

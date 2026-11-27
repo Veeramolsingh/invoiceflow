@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+storage/
+.git/
+.claude/
+**/__pycache__/
+*.pyc

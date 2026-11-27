@@ -1,0 +1,444 @@
+[
+ {
+  "sha256": "9a14f29ef2f38653e892a6033281000d81ee4562b6241714770d0aed12007e36",
+  "file": "01_northwind_clean.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "NORTHWIND OFFICE SUPPLIES LLC",
+   "vendor_address": "118 Commerce Way\nSecaucus, NJ 07094",
+   "vendor_tax_id": "84-2917731",
+   "vendor_email": "billing@northwind-supplies.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "INV-010482",
+   "invoice_date": "2026-11-06",
+   "invoice_date_as_printed": "November 6, 2026",
+   "due_date": "2026-12-06",
+   "po_number": "PO-4501",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Copy Paper 20lb Letter, 10-ream case",
+     "quantity": 40,
+     "unit_price": 42.5,
+     "amount": 1700.0
+    },
+    {
+     "description": "Toner Cartridge, Black, High Yield",
+     "quantity": 12,
+     "unit_price": 96.0,
+     "amount": 1152.0
+    },
+    {
+     "description": "Mesh Task Chair, Ergonomic",
+     "quantity": 6,
+     "unit_price": 289.0,
+     "amount": 1734.0
+    }
+   ],
+   "subtotal": 4586.0,
+   "tax_amount": 407.01,
+   "tax_rate_percent": 8.875,
+   "tax_inclusive": false,
+   "total": 4993.01,
+   "payment_terms": "Net 30. Please reference the invoice number with your payment.",
+   "notes": null,
+   "bank_name": "Harborview Bank",
+   "bank_account_number": "5501938821",
+   "bank_routing_number": "021407912",
+   "evidence_invoice_number": "Invoice No. INV-010482",
+   "evidence_po_number": "PO Number PO-4501",
+   "evidence_total": "TOTAL DUE $4,993.01"
+  },
+  "created_at": "2026-11-27T18:58:59.567+00:00"
+ },
+ {
+  "sha256": "34b7c2b78eb4a8e4198c1d185ce87b14e41a2c08726742b5db589a24b92b50b6",
+  "file": "02_meridian_sep_hours.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "Meridian Consulting Group LLP",
+   "vendor_address": "55 Water St, 21st Floor \u00b7 New York, NY 10041",
+   "vendor_tax_id": "26-1185402",
+   "vendor_email": "finance@meridian-cg.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "MCG-2026-0931",
+   "invoice_date": "2026-10-03",
+   "invoice_date_as_printed": "October 3, 2026",
+   "due_date": "2026-10-18",
+   "po_number": "PO-4503",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "AP process transformation consulting, September 2026",
+     "quantity": 96,
+     "unit_price": 150.0,
+     "amount": 14400.0
+    }
+   ],
+   "subtotal": 14400.0,
+   "tax_amount": 0.0,
+   "tax_rate_percent": null,
+   "tax_inclusive": false,
+   "total": 14400.0,
+   "bank_name": "Lakeshore National Bank",
+   "bank_account_number": "7300114592",
+   "bank_routing_number": "026013576",
+   "payment_terms": "Net 15.",
+   "notes": null,
+   "evidence_invoice_number": "Invoice Number: MCG-2026-0931",
+   "evidence_po_number": "Purchase Order PO-4503",
+   "evidence_total": "Amount Due $14,400.00"
+  },
+  "created_at": "2026-11-27T18:59:02.541+00:00"
+ },
+ {
+  "sha256": "a67d450ae94fc41ca19698d8504e61b651a6b608200821f56db6a1be12937634",
+  "file": "03_meridian_oct_hours.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "Meridian Consulting Group LLP",
+   "vendor_address": "55 Water St, 21st Floor \u00b7 New York, NY 10041",
+   "vendor_tax_id": "26-1185402",
+   "vendor_email": "finance@meridian-cg.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "MCG-2026-1032",
+   "invoice_date": "2026-11-04",
+   "invoice_date_as_printed": "November 4, 2026",
+   "due_date": "2026-11-19",
+   "po_number": "PO-4503",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "AP process transformation consulting, October 2026",
+     "quantity": 88,
+     "unit_price": 150.0,
+     "amount": 13200.0
+    }
+   ],
+   "subtotal": 13200.0,
+   "tax_amount": 0.0,
+   "tax_rate_percent": null,
+   "tax_inclusive": false,
+   "total": 13200.0,
+   "bank_name": "Lakeshore National Bank",
+   "bank_account_number": "7300114592",
+   "bank_routing_number": "026013576",
+   "payment_terms": "Net 15.",
+   "notes": null,
+   "evidence_invoice_number": "Invoice Number: MCG-2026-1032",
+   "evidence_po_number": "Purchase Order PO-4503 (AP process transformation",
+   "evidence_total": "Amount Due\n$13,200.00"
+  },
+  "created_at": "2026-11-27T18:59:05.474+00:00"
+ },
+ {
+  "sha256": "0da6e55bb0da0eba33440d9f38a1b2dac39d15eecec1a27314be76d5a1aba3f3",
+  "file": "04_meridian_nov_hours.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "Meridian Consulting Group LLP",
+   "vendor_address": "55 Water St, 21st Floor \u00b7 New York, NY 10041",
+   "vendor_tax_id": "26-1185402",
+   "vendor_email": "finance@meridian-cg.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "MCG-2026-1127",
+   "invoice_date": "2026-11-26",
+   "invoice_date_as_printed": "November 26, 2026",
+   "due_date": "2026-12-11",
+   "po_number": "PO-4503",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "AP process transformation consulting, November 2026",
+     "quantity": 72,
+     "unit_price": 150.0,
+     "amount": 10800.0
+    }
+   ],
+   "subtotal": 10800.0,
+   "tax_amount": 0.0,
+   "tax_rate_percent": null,
+   "tax_inclusive": false,
+   "total": 10800.0,
+   "bank_name": "Lakeshore National Bank",
+   "bank_account_number": "7300114592",
+   "bank_routing_number": "026013576",
+   "payment_terms": "Net 15.",
+   "notes": null,
+   "evidence_invoice_number": "Invoice Number: MCG-2026-1127",
+   "evidence_po_number": "Purchase Order PO-4503",
+   "evidence_total": "Amount Due $10,800.00"
+  },
+  "created_at": "2026-11-27T18:59:08.734+00:00"
+ },
+ {
+  "sha256": "513745bf317f3bd0c4118e3a61ca88d181d550f51b39edf136d55237a3f0ca7d",
+  "file": "05_northwind_resent_scan.pdf",
+  "model": "qwen/qwen3.8-27b",
+  "payload": {
+   "bank_account_number": "5501938821",
+   "bank_name": "Harborview Bank",
+   "bank_routing_number": "021407912",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "currency": "USD",
+   "due_date": "2026-12-06",
+   "evidence_invoice_number": "Invoice # 10482",
+   "evidence_po_number": "PO Number PO-4501",
+   "evidence_total": "TOTAL DUE $4,993.01",
+   "invoice_date": "2026-11-20",
+   "invoice_date_as_printed": "November 20, 2026",
+   "invoice_number": "10482",
+   "line_items": [
+    {
+     "amount": 1700.0,
+     "description": "Copy Paper 20lb Letter, 10-ream case",
+     "quantity": 40,
+     "unit_price": 42.5
+    },
+    {
+     "amount": 1152.0,
+     "description": "Toner Cartridge, Black, High Yield",
+     "quantity": 12,
+     "unit_price": 96.0
+    },
+    {
+     "amount": 1734.0,
+     "description": "Mesh Task Chair, Ergonomic",
+     "quantity": 6,
+     "unit_price": 289.0
+    }
+   ],
+   "notes": "PAYMENT REMINDER 2nd notice - Nov 20 2026",
+   "payment_terms": "Net 30",
+   "po_number": "PO-4501",
+   "subtotal": 4586.0,
+   "tax_amount": 407.01,
+   "tax_inclusive": false,
+   "tax_rate_percent": 8.875,
+   "total": 4993.01,
+   "vendor_address": "118 Commerce Way, Secaucus, NJ 07094",
+   "vendor_email": "billing@northwind-supplies.example",
+   "vendor_name": "NORTHWIND OFFICE SUPPLIES LLC",
+   "vendor_tax_id": "84-2917731"
+  },
+  "created_at": "2026-11-27T18:59:11.454+00:00"
+ },
+ {
+  "sha256": "f40a412ffdb81e01ad6920346315b454b17ac80ee36819d93891dac682c41d1e",
+  "file": "06_greenleaf_scan_no_po.pdf",
+  "model": "qwen/qwen3.8-27b",
+  "payload": {
+   "bank_account_number": "6620447310",
+   "bank_name": "Harborview Bank",
+   "bank_routing_number": "021407912",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "currency": "USD",
+   "due_date": null,
+   "evidence_invoice_number": "Invoice: GFS-1126",
+   "evidence_po_number": null,
+   "evidence_total": "TOTAL DUE $4,572.75",
+   "invoice_date": "2026-11-25",
+   "invoice_date_as_printed": "11/25/2026",
+   "invoice_number": "GFS-1126",
+   "line_items": [
+    {
+     "amount": 4572.75,
+     "description": "Monthly janitorial service - November 2026",
+     "quantity": 1,
+     "unit_price": 4572.75
+    }
+   ],
+   "notes": null,
+   "payment_terms": "Net 30",
+   "po_number": null,
+   "subtotal": 4572.75,
+   "tax_amount": 372.75,
+   "tax_inclusive": true,
+   "tax_rate_percent": 8.875,
+   "total": 4572.75,
+   "vendor_address": "402 Atlantic Ave\nBrooklyn, NY 11217",
+   "vendor_email": null,
+   "vendor_name": "Greenleaf Facility Services LLC",
+   "vendor_tax_id": "13-6640187"
+  },
+  "created_at": "2026-11-27T18:59:13.752+00:00"
+ },
+ {
+  "sha256": "6ded7a8a45e743b45e30234cfdfdb3f17496058626b0604c40092e588436df89",
+  "file": "07_brightpath_bank_change.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "Brightpath IT Solutions Inc.",
+   "vendor_address": "900 Tech Park Dr  |  Stamford, CT 06902",
+   "vendor_tax_id": "47-3308215",
+   "vendor_email": "ar@brightpath-it.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "BP-INV-55817",
+   "invoice_date": "2026-11-18",
+   "invoice_date_as_printed": "November 18, 2026",
+   "due_date": null,
+   "po_number": "PO-4502",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Business Laptop 14\" - 16GB / 512GB SSD",
+     "quantity": 10,
+     "unit_price": 1240.0,
+     "amount": 12400.0
+    },
+    {
+     "description": "USB-C Docking Station",
+     "quantity": 10,
+     "unit_price": 185.0,
+     "amount": 1850.0
+    }
+   ],
+   "subtotal": 14250.0,
+   "tax_amount": 1264.69,
+   "tax_rate_percent": 8.875,
+   "tax_inclusive": false,
+   "total": 15514.69,
+   "bank_name": "Crestline Federal Bank",
+   "bank_account_number": "7730019925",
+   "bank_routing_number": "063107513",
+   "payment_terms": "Net 30 days from invoice date.",
+   "notes": "IMPORTANT: Our banking details have changed. Please update your records and remit this and all future payments to the new account below.",
+   "evidence_invoice_number": "Invoice number BP-INV-55817",
+   "evidence_po_number": "Customer PO PO-4502",
+   "evidence_total": "Total $15,514.69"
+  },
+  "created_at": "2026-11-27T18:59:16.710+00:00"
+ },
+ {
+  "sha256": "f7d0b561c84e2576b539014c5cf26a78333b9cd31b5fa08cdb4f9f27762d6d72",
+  "file": "08_brightpath_price_creep.pdf",
+  "model": "openai/gpt-oss-20b",
+  "payload": {
+   "vendor_name": "Brightpath IT Solutions Inc.",
+   "vendor_address": "900 Tech Park Dr  |  Stamford, CT 06902",
+   "vendor_tax_id": "47-3308215",
+   "vendor_email": "ar@brightpath-it.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "BP-INV-55902",
+   "invoice_date": "2026-11-21",
+   "invoice_date_as_printed": "November 21, 2026",
+   "due_date": "2026-12-21",
+   "po_number": "PO-4504",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "27\" QHD Monitor",
+     "quantity": 20,
+     "unit_price": 329,
+     "amount": 6580
+    }
+   ],
+   "subtotal": 6580,
+   "tax_amount": 583.98,
+   "tax_rate_percent": 8.875,
+   "tax_inclusive": false,
+   "total": 7163.98,
+   "bank_name": "Granite Trust Bank",
+   "bank_account_number": "4410028821",
+   "bank_routing_number": "021173604",
+   "payment_terms": "Net 30 days from invoice date.",
+   "notes": null,
+   "evidence_invoice_number": "Invoice number BP-INV-55902",
+   "evidence_po_number": "Customer PO PO-4504",
+   "evidence_total": "$7,163.98"
+  },
+  "created_at": "2026-11-27T18:59:20.030+00:00"
+ },
+ {
+  "sha256": "3c2ca09631f85b4340f6e4d50ad61cae4580324090dbb03afea6f476cbb5647a",
+  "file": "09_northwind_no_invoice_number.pdf",
+  "model": "openai/gpt-oss-120b",
+  "payload": {
+   "vendor_name": "NORTHWIND OFFICE SUPPLIES LLC",
+   "vendor_address": "118 Commerce Way\nSecaucus, NJ 07094",
+   "vendor_tax_id": "84-2917731",
+   "vendor_email": "billing@northwind-supplies.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": null,
+   "invoice_date": "2026-11-24",
+   "invoice_date_as_printed": "November 24, 2026",
+   "due_date": "2026-12-24",
+   "po_number": "PO-4505",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Whiteboard Markers, Assorted (12-pack)",
+     "quantity": 30,
+     "unit_price": 18.4,
+     "amount": 552.0
+    },
+    {
+     "description": "Sticky Notes 3x3, 24-pack",
+     "quantity": 25,
+     "unit_price": 21.75,
+     "amount": 543.75
+    }
+   ],
+   "subtotal": 1095.75,
+   "tax_amount": 97.25,
+   "tax_rate_percent": 8.875,
+   "tax_inclusive": false,
+   "total": 1193.0,
+   "bank_name": "Harborview Bank",
+   "bank_account_number": "5501938821",
+   "bank_routing_number": "021407912",
+   "payment_terms": "Net 30",
+   "notes": null,
+   "evidence_invoice_number": null,
+   "evidence_po_number": "PO Number PO-4505",
+   "evidence_total": "TOTAL DUE $1,193.00"
+  },
+  "created_at": "2026-11-27T18:59:25.570+00:00"
+ },
+ {
+  "sha256": "df4a11b881da430e5a231af4a2b397315af7b10e8706c18975a1df5dc77b7bab",
+  "file": "10_quantum_unknown_vendor.pdf",
+  "model": "openai/gpt-oss-20b",
+  "payload": {
+   "vendor_name": "Quantum Print & Signage",
+   "vendor_address": "31 Bergen Turnpike\nRidgefield Park, NJ 07660",
+   "vendor_tax_id": "91-5520384",
+   "vendor_email": "invoices@quantumprint.example",
+   "bill_to_name": "Hollis & Reed Manufacturing Inc.",
+   "invoice_number": "QPS-3391",
+   "invoice_date": "2026-11-19",
+   "invoice_date_as_printed": "November 19, 2026",
+   "due_date": "On receipt",
+   "po_number": "PO-4599",
+   "currency": "USD",
+   "line_items": [
+    {
+     "description": "Vinyl banner 3x8 ft, full colour",
+     "quantity": 4,
+     "unit_price": 145,
+     "amount": 580
+    },
+    {
+     "description": "Foam board signs 24x36",
+     "quantity": 10,
+     "unit_price": 38.5,
+     "amount": 385
+    }
+   ],
+   "subtotal": 965,
+   "tax_amount": 85.64,
+   "tax_rate_percent": 8.875,
+   "tax_inclusive": false,
+   "total": 1050.64,
+   "bank_name": "Pinecrest Bank",
+   "bank_account_number": "2049917703",
+   "bank_routing_number": "031201360",
+   "payment_terms": "On receipt",
+   "notes": "Thank you for your business.",
+   "evidence_invoice_number": "QPS-3391",
+   "evidence_po_number": "PO-4599",
+   "evidence_total": "$1,050.64"
+  },
+  "created_at": "2026-11-27T18:59:28.675+00:00"
+ }
+]

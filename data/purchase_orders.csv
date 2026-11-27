@@ -1,0 +1,13 @@
+po_number,vendor_id,po_date,status,buyer,currency,line_no,description,taxable,qty_ordered,unit_price,qty_billed_to_date
+PO-4490,V001,2026-06-02,closed,Dana Whitfield,USD,1,"Copy paper, letter size, 20 lb (case of 10 reams)",1,60,41.80,60
+PO-4501,V001,2026-10-14,open,Dana Whitfield,USD,1,"Copy paper, letter size, 20 lb (case of 10 reams)",1,40,42.50,0
+PO-4501,V001,2026-10-14,open,Dana Whitfield,USD,2,"Laser toner cartridge, black, high yield",1,12,96.00,0
+PO-4501,V001,2026-10-14,open,Dana Whitfield,USD,3,Ergonomic mesh task chair,1,6,289.00,0
+PO-4502,V002,2026-10-20,open,Marcus Oyelaran,USD,1,"Business laptop, 14-inch, 16GB RAM, 512GB SSD",1,10,1240.00,0
+PO-4502,V002,2026-10-20,open,Marcus Oyelaran,USD,2,USB-C docking station,1,10,185.00,0
+PO-4503,V003,2026-08-25,open,Priya Raman,USD,1,AP process transformation consulting (time & materials),0,240,150.00,0
+PO-4504,V002,2026-10-28,open,Marcus Oyelaran,USD,1,"27-inch QHD monitor",1,20,310.00,0
+PO-4505,V001,2026-11-03,open,Dana Whitfield,USD,1,"Whiteboard markers, assorted colours (pack of 12)",1,30,18.40,0
+PO-4505,V001,2026-11-03,open,Dana Whitfield,USD,2,"Sticky notes 3x3 in (24-pack)",1,25,21.75,0
+PO-4507,V004,2026-01-05,open,Priya Raman,USD,1,Janitorial services: monthly contract (Jan–Dec 2026),1,12,4200.00,10
+PO-4508,V004,2026-11-10,open,Priya Raman,USD,1,"Window cleaning: exterior, all floors",1,1,1850.00,0

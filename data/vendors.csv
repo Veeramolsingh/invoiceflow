@@ -1,0 +1,6 @@
+vendor_id,legal_name,aliases,tax_id,address,bank_name,account_number,routing_number,payment_terms_days,status,contact_email,phone
+V001,Northwind Office Supplies LLC,Northwind Office Supplies|Northwind Supplies,84-2917731,"118 Commerce Way, Secaucus, NJ 07094",Harborview Bank,5501938821,021407912,30,active,billing@northwind-supplies.example,(201) 555-0143
+V002,Brightpath IT Solutions Inc.,Brightpath IT|Brightpath Solutions,47-3308215,"900 Tech Park Dr, Stamford, CT 06902",Granite Trust Bank,4410028821,021173604,30,active,ar@brightpath-it.example,(203) 555-0178
+V003,Meridian Consulting Group LLP,Meridian Consulting|Meridian Group,26-1185402,"55 Water St, 21st Floor, New York, NY 10041",Lakeshore National Bank,7300114592,026013576,15,active,finance@meridian-cg.example,(212) 555-0119
+V004,Greenleaf Facility Services LLC,Greenleaf Facility Services|Greenleaf Services,13-6640187,"402 Atlantic Ave, Brooklyn, NY 11217",Harborview Bank,6620447310,021407912,30,active,accounts@greenleaf-fs.example,(718) 555-0162
+V005,Apex Industrial Supply Co.,Apex Industrial,58-0094471,"7 Foundry Rd, Newark, NJ 07105",Granite Trust Bank,3390012284,021173604,45,blocked,ar@apex-industrial.example,(973) 555-0101
