@@ -277,7 +277,7 @@ def d_vendor(d):
 def d_duplicate(d):
     return kv([("Compared against", f"{d.get('compared', 0)} earlier invoice(s) from this vendor"),
                ("Canonical number", f'<span class="code">{esc(d["canonical_number"])}</span>' if d.get("canonical_number") else "—"),
-               ("Method", "File fingerprint · normalised invoice number · same amount within window")])
+               ("Method", "File fingerprint · normalised invoice number · same amount close together under one PO")])
 
 
 def d_po(d):

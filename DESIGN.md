@@ -74,6 +74,7 @@ The model reports and the code derives. Because the model never fills a missing 
 | **Money in `Decimal`, never floats** | `0.1 + 0.2 ≠ 0.3` is not acceptable in AP. |
 | **Compare the PO against net (pre-tax) amounts; validate tax separately at the NYC rate on taxable PO lines** | POs are raised net of tax. Mixing the two hides both price creep and tax errors. Tax-inclusive invoices are converted to net first. |
 | **Canonical invoice numbers** (`INV-010482`, `Invoice # 10482` and `inv 10482` all become `10482`) | Re-sent invoices change formatting. Canonicalising turns a disguised duplicate into an exact one. |
+| **A repeat amount alone is not a duplicate; timing and the PO decide.** Same vendor + same total + same PO under a different number is held only if the invoices are under 20 days apart. Further apart is logged as recurring billing and passes. If the two cite different POs, they are never compared. | Monthly contracts, retainers and subscriptions repeat the same amount by design, so a plain same-amount rule would hold them every month. A re-sent invoice arrives days later; a monthly bill does not. The PO ledger still catches over-billing on the contract. (An earlier version held same-amount invoices within 60 days; testing against a monthly janitorial contract showed that was wrong.) |
 | **A duplicate is checked against approved and on-hold invoices, not rejected ones** | A rejected invoice can legitimately be resubmitted after correction. |
 | **Vendor identity is resolved by tax ID first, name second** | Names get abbreviated and misspelt. Tax IDs don't. |
 | **Bank details are compared with the vendor master. A mismatch is held for Treasury and no vendor email is drafted.** | This is payment-diversion fraud. Replying to the fraudster's email defeats the check, so Treasury calls the number on file. |
@@ -96,6 +97,8 @@ The model reports and the code derives. Because the model never fills a missing 
 | 4 | **Perfect invoice, new bank account** (`07`) | Business email compromise: everything matches to the cent, but the bank account is new. | Holds for Treasury (`BANK_DETAILS_CHANGED`), quotes the invoice's own "our banking details have changed" note, says to call the number on file, and drafts **no** email. |
 
 Extra coverage: unit price +6.1% (held for the buyer), missing invoice number (held, vendor email drafted), unknown vendor plus non-existent PO (rejected, sent to onboarding).
+
+Recurring versus re-sent (the same-amount rule): Greenleaf's monthly janitorial invoice repeats the same amount and PO 30 days after the last one, and is approved with a "recurring billing" note. Meridian's September invoice re-sent 5 days later as `MCG-2026-0931R` is held as a suspected duplicate, even though the exact-duplicate check cannot see it (different number).
 
 Robustness: a phone photo of an invoice (caught as a duplicate across formats), a non-invoice document (`NOT_AN_INVOICE`), and a corrupt file (`FILE_UNREADABLE`).
 
@@ -121,6 +124,7 @@ Robustness: a phone photo of an invoice (caught as a duplicate across formats), 
 | No credit notes or negative invoices | They would be held | Add a document type and netting against open invoices. |
 | Intake is upload/API | No mailbox watcher | An IMAP / Microsoft Graph adapter feeding the same queue (intake is one function). |
 | Reviewer identity is free text | Fine for a demo, not for SOX | SSO and role-based review limits (for example, a buyer can approve variances up to $X). |
+| The 20-day recurring gap is a fixed threshold | A vendor that bills the same amount weekly would be held for one click until the threshold is tuned (it is one setting in the Rulebook) | Learn each vendor's billing rhythm from its approved history and flag only invoices that arrive much earlier than that rhythm. |
 | SQLite, single process | Fine for hundreds per month | Postgres + a job queue at volume. |
 
 ## 8. Demo runbook

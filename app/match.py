@@ -98,3 +98,32 @@ def infer_po(vendor_id: str, inv_lines: list[dict], net: Decimal | None, open_po
     ok = bool(best and best["score"] >= P("po_inference_min_score") and margin >= P("po_inference_min_margin"))
     return {"candidates": ranked, "suggested": best["po_number"] if ok else None,
             "margin": round(margin, 3) if best else None}
+
+
+def classify_same_amount(total: Decimal, inv_date, po_cited: str | None, priors: list[dict],
+                         min_gap_days: int) -> dict:
+    """Same vendor and same total, but a different invoice number: duplicate or recurring bill?
+
+    A repeat amount is normal for contracts, retainers and subscriptions. What separates a
+    re-sent invoice from the next month's bill is timing and the PO:
+      - cited POs differ        -> a different order, not compared
+      - gap < min_gap_days      -> "suspected": a re-send arrives days later, a monthly bill does not
+      - gap >= min_gap_days     -> "recurring": fine, noted in the trace
+    Returns {"verdict": "none" | "recurring" | "suspected", "prior": row | None, "gap": days | None}.
+    """
+    mine_po = N.canon_po(po_cited)
+    nearest, best_gap = None, None
+    for p in priors:
+        if not p.get("total_amount") or not p.get("invoice_date"):
+            continue
+        if abs(Decimal(p["total_amount"]) - total) > Decimal("0.01"):
+            continue
+        their_po = N.canon_po(p.get("po_number"))
+        if mine_po and their_po and mine_po != their_po:
+            continue
+        gap = abs((N.parse_date(p["invoice_date"]) - inv_date).days)
+        if best_gap is None or gap < best_gap:
+            nearest, best_gap = p, gap
+    if nearest is None:
+        return {"verdict": "none", "prior": None, "gap": None}
+    return {"verdict": "suspected" if best_gap < min_gap_days else "recurring", "prior": nearest, "gap": best_gap}

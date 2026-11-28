@@ -72,10 +72,11 @@ POLICY: dict[str, tuple] = {
         Decimal("0.10"), "USD", "Tax tolerance",
         "Allowed difference between invoiced tax and expected tax.",
     ),
-    "duplicate_window_days": (
-        60, "days", "Suspected-duplicate window",
-        "Same vendor + same total within this many days, under a different invoice "
-        "number, is treated as a possible duplicate.",
+    "recurring_min_gap_days": (
+        20, "days", "Recurring-billing gap",
+        "Same vendor + same total + same PO under a different invoice number is a suspected "
+        "duplicate only if the two invoices are fewer than this many days apart. Further apart "
+        "is treated as recurring billing (monthly contracts, retainers, subscriptions), not a duplicate.",
     ),
     "vendor_name_match_min": (
         0.86, "score", "Vendor name match threshold",

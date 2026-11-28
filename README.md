@@ -28,9 +28,11 @@ Open http://localhost:8501, go to **Process invoice**, and click **Run all 10 in
 python scripts/run_scenarios.py
 ```
 
-This resets the data and runs all 13 test documents through the real pipeline, with real LLM calls: 10 demo invoices plus 3 robustness files (a phone photo, a non-invoice, a corrupt file). It checks every decision and reason code. Add `--repeat 3` to check that results are stable across runs.
+This resets the data and runs all 15 test documents through the real pipeline, with real LLM calls: 10 demo invoices plus 5 robustness files (a phone photo, a non-invoice, a corrupt file, a recurring monthly bill that must pass, and a re-send under a new number that must be held). It checks every decision and reason code. Add `--repeat 3` to check that results are stable across runs.
 
-To regenerate the demo invoices, run `python scripts/make_samples.py`.
+`python scripts/test_duplicates.py` runs 14 fast unit tests of the same-amount rule (recurring bills versus re-sends) with no LLM calls.
+
+The demo invoices were generated once by `scripts/make_samples.py`. Don't regenerate them: the offline extraction cache is keyed on their file hashes.
 
 ## Deploy (Streamlit Community Cloud, free)
 

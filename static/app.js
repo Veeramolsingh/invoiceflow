@@ -271,7 +271,7 @@ const STAGE_DETAIL = {
   },
   duplicate: (d) => kv([["Compared against", `${d.compared ?? 0} earlier invoice(s) from this vendor`],
     ["Canonical number", d.canonical_number ? `<span class="mono">${esc(d.canonical_number)}</span>` : "—"],
-    ["Method", "File fingerprint · normalised invoice number · same amount within window"]]),
+    ["Method", "File fingerprint · normalised invoice number · same amount close together under one PO"]]),
   po: (d) => {
     let h = kv([["Cited on invoice", d.cited ? `<span class="mono">${esc(d.cited)}</span>` : '<span class="muted">none</span>'],
       ["Match method", d.method ? (d.method === "cited" ? "Cited by vendor" : "Inferred from content: needs confirmation") : "—"]]);

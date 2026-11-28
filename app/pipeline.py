@@ -44,7 +44,7 @@ RULEBOOK: dict[str, tuple[str, str, str, str]] = {
     "VENDOR_BLOCKED": ("vendor", "reject", "AP clerk", "Vendor exists but is blocked in the vendor master."),
     "BANK_DETAILS_CHANGED": ("vendor", "hold", "Treasury", "Remittance bank details on the invoice differ from the vendor master: the classic payment-diversion fraud pattern."),
     "TAX_ID_MISMATCH": ("vendor", "hold", "Treasury", "Vendor name matches, but the printed tax ID belongs to no one or to someone else."),
-    "SUSPECTED_DUPLICATE": ("duplicate", "hold", "AP clerk", "Same vendor and same amount within the duplicate window, under a different invoice number."),
+    "SUSPECTED_DUPLICATE": ("duplicate", "hold", "AP clerk", "Same vendor, same amount and same PO under a different invoice number, only days after an earlier invoice. A repeat a month later is recurring billing, not a duplicate."),
     "NOT_AN_INVOICE": ("validate", "hold", "AP clerk", "No invoice number, amounts or lines: probably not an invoice. A person checks it."),
     "EXTRACTION_FAILED": ("extract", "hold", "AP clerk", "No model could read the document, even after retry and fallback. Key it manually."),
     "IDENTIFIER_NOT_IN_TEXT": ("extract", "hold", "AP clerk", "A value the model returned does not appear in the PDF's own text layer: possible misread."),
@@ -385,20 +385,25 @@ def st_duplicate(c: Ctx) -> dict:
                 duplicate_of=p["id"],
                 vendor_ask=f"This is a copy of invoice {p['invoice_number']}, which we already have. No need to resend it."))
     if not any(ch["code"].startswith("DUPLICATE") for ch in checks) and inv["invoice_date"]:
-        window = P("duplicate_window_days")
-        for p in mine:
-            if not p["total_amount"] or not p["invoice_date"]:
-                continue
-            gap = abs((N.parse_date(p["invoice_date"]) - inv["invoice_date"]).days)
-            if abs(Decimal(p["total_amount"]) - inv["total"]) <= Decimal("0.01") and gap <= window:
-                checks.append(chk("SUSPECTED_DUPLICATE", "hold",
-                                  f"Same amount as invoice {p['invoice_number']} from {gap} day(s) earlier",
-                                  f"Different invoice number, but same vendor and same total {N.fmt_money(inv['total'])} "
-                                  f"within {window} days (run #{p['seq']}).", duplicate_of=p["id"]))
-                break
-    if not checks:
+        gap_min = P("recurring_min_gap_days")
+        sig = M.classify_same_amount(inv["total"], inv["invoice_date"], inv["po_cited"], mine, gap_min)
+        p, gap = sig["prior"], sig["gap"]
+        if sig["verdict"] == "suspected":
+            checks.append(chk("SUSPECTED_DUPLICATE", "hold",
+                              f"Same amount as invoice {p['invoice_number']} from {gap} day(s) earlier",
+                              f"Different invoice number, but same vendor, same total {N.fmt_money(inv['total'])}"
+                              + (f" and same PO ({p['po_number']})" if p["po_number"] else "")
+                              + f", only {gap} day(s) apart (run #{p['seq']}). A monthly bill would be at least "
+                                f"{gap_min} days apart.", duplicate_of=p["id"]))
+        elif sig["verdict"] == "recurring":
+            checks.append(chk("RECURRING_BILLING", "info",
+                              f"Same amount as invoice {p['invoice_number']}, {gap} days apart: recurring billing, not a duplicate",
+                              f"Same vendor and total {N.fmt_money(inv['total'])}, but {gap} days apart (at least {gap_min} "
+                              f"separates a recurring bill from a re-send). The PO ledger separately checks the contract "
+                              f"is not over-billed.", duplicate_of=p["id"]))
+    if not any(ch["status"] in ("hold", "reject") for ch in checks):
         checks.append(chk("NO_DUPLICATE", "pass", f"Not a duplicate: compared with {len(mine)} earlier invoice(s) from this vendor",
-                          "Checked file fingerprint, normalised invoice number and same-amount-same-period."))
+                          "Checked file fingerprint, normalised invoice number, and same amount close together under the same PO."))
     return {"summary": f"Compared with {len(mine)} earlier invoice(s) from this vendor",
             "checks": checks, "data": {"compared": len(mine), "canonical_number": inv["canon"]}}
 
