@@ -3,3 +3,5 @@ storage/
 __pycache__/
 *.pyc
 .claude/settings.local.json
+.venv/
+.streamlit/secrets.toml

@@ -1,15 +1,13 @@
-"""HTTP API + static UI. One process: API, run worker and UI, deployable as a single container."""
+"""HTTP API (+ the original static web UI). The hosted demo UI is streamlit_app.py; this API is
+the integration surface for an email-ingest job or an ERP to push invoices and read decisions.
+Both front ends share app/service.py, so they enforce identical rules."""
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import json
 import queue
-import shutil
 import threading
-import uuid
 from contextlib import asynccontextmanager
-from decimal import Decimal
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
@@ -17,11 +15,9 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import db, extract, pipeline
+from . import db, extract, pipeline, service
 from .config import COMPANY_NAME, GROQ_API_KEY, TEXT_FALLBACK_MODEL, TEXT_MODEL, VISION_MODEL, POLICY, ROOT, SAMPLES_DIR, UPLOADS
 
-ALLOWED = {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff"}
-MAX_BYTES = 15 * 1024 * 1024
 MAX_QUEUE = 25
 
 # Single worker, FIFO queue: runs execute one at a time and in arrival order,
@@ -55,20 +51,15 @@ def _json(o, status=200):
 
 
 def _enqueue(data: bytes, name: str, source: str) -> dict:
-    ext = Path(name).suffix.lower()
-    if ext not in ALLOWED:
-        raise HTTPException(400, f"Unsupported file type {ext or '(none)'}. Send a PDF or an image.")
-    if len(data) > MAX_BYTES:
-        raise HTTPException(413, "File larger than 15 MB")
     if JOBS.qsize() >= MAX_QUEUE:
-        # Public demo link: cap the backlog so nobody can flood the queue or exhaust the LLM quota.
+        # Public link: cap the backlog so nobody can flood the queue or exhaust the LLM quota.
         raise HTTPException(429, f"{MAX_QUEUE} invoices are already queued. Try again in a minute.")
-    run_id = uuid.uuid4().hex[:12]
-    path = UPLOADS / f"{run_id}{ext}"
-    path.write_bytes(data)
-    seq = db.create_run(run_id, name, ext, hashlib.sha256(data).hexdigest(), source)
+    try:
+        run_id, path = service.accept(data, name, source)
+    except service.UserError as e:
+        raise HTTPException(400, str(e))
     JOBS.put((run_id, path, name))
-    return {"id": run_id, "seq": seq}
+    return {"id": run_id, "seq": db.get_run(run_id)["seq"]}
 
 
 # ------------------------------------------------------------------ API
@@ -158,32 +149,15 @@ class Review(BaseModel):
 
 @app.post("/api/runs/{run_id}/review")
 def review(run_id: str, body: Review):
-    r = db.get_run(run_id)
-    if not r or r["status"] != "done":
-        raise HTTPException(404, "run not found or still running")
-    if r["decision"] != "ON_HOLD" or r["review_status"]:
-        raise HTTPException(409, "Only invoices on hold and not yet reviewed can be reviewed")
-    if body.action not in ("approve", "reject"):
-        raise HTTPException(400, "action must be approve or reject")
-    if not body.reviewer.strip():
-        raise HTTPException(400, "reviewer name is required")
-    if body.action == "approve" and len(body.note.strip()) < 5:
-        raise HTTPException(400, "Overriding a hold needs a note explaining why (audit trail)")
-    if body.action == "approve":
-        postings = [{**p, "qty": Decimal(str(p["qty"])), "amount": Decimal(str(p["amount"]))}
-                    for p in (r["result"] or {}).get("postings", [])]
-        db.post_ledger(run_id, postings, f"approved by {body.reviewer}: {body.note}")
-    db.update_run(run_id, review_status="approved" if body.action == "approve" else "rejected",
-                  reviewed_by=body.reviewer.strip(), review_note=body.note.strip(), reviewed_at=db.now_iso())
-    db.add_event(run_id, "review", "pass" if body.action == "approve" else "reject",
-                 {"label": "Human review", "summary": f"{body.action.title()}d by {body.reviewer}",
-                  "checks": [], "data": {"note": body.note}, "ms": 0})
-    return _json(db.get_run(run_id))
+    try:
+        return _json(service.review(run_id, body.action, body.reviewer, body.note))
+    except service.UserError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/api/samples")
 def samples():
-    return json.loads((SAMPLES_DIR / "manifest.json").read_text(encoding="utf-8"))
+    return service.samples()
 
 
 @app.get("/api/samples/{name}/file")

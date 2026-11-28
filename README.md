@@ -1,14 +1,3 @@
----
-title: InvoiceFlow
-emoji: 🧾
-colorFrom: indigo
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Vendor invoice to reasoned AP decision, live
----
-
 # InvoiceFlow: vendor invoice → reasoned AP decision
 
 PS-1 (Finance / AP). A PDF, scan or photo of a vendor invoice goes in. A decision comes out: **approved**, **on hold** (routed to the right owner) or **rejected**, with every check and reason visible in a live run view.
@@ -28,10 +17,10 @@ pip install -r requirements.txt
 copy .env.example .env   # then put your Groq key in .env
 ```
 ```powershell
-python -m uvicorn app.main:app --port 8077
+streamlit run streamlit_app.py
 ```
 
-Open http://localhost:8077, go to **Process invoice**, and click **Run all 10 in order**. Or drop in any invoice PDF or image.
+Open http://localhost:8501, go to **Process invoice**, and click **Run all 10 in order**. Or drop in any invoice PDF or image.
 
 ## Prove it behaves as designed
 
@@ -43,21 +32,22 @@ This resets the data and runs all 13 test documents through the real pipeline, w
 
 To regenerate the demo invoices, run `python scripts/make_samples.py`.
 
-## Deploy (one container)
+## Deploy (Streamlit Community Cloud, free)
 
-The app is a single process with no build step: API, worker and UI together.
+Live: https://veersinghzamp.streamlit.app
 
-- **Hugging Face Spaces (Docker):** the YAML header at the top of this README is the Space config. Push the repo to a Docker Space and add `GROQ_API_KEY` as a secret.
-- **Render / Railway / Fly.io:** deploy from the repo using the `Dockerfile`, and set the environment variable `GROQ_API_KEY`. The port comes from `$PORT`.
-- **Docker anywhere:**
-  ```powershell
-  docker build -t invoiceflow .
-  ```
-  ```powershell
-  docker run -p 7860:7860 -e GROQ_API_KEY=your-key invoiceflow
-  ```
+1. Sign in at https://share.streamlit.io with GitHub and click **Create app**.
+2. Repository `Veeramolsingh/invoiceflow`, branch `main`, main file `streamlit_app.py`.
+3. **App URL:** `veersinghzamp`.
+4. **Advanced settings:** Python 3.11, and paste this into **Secrets**:
+   ```toml
+   GROQ_API_KEY = "your-groq-key"
+   ```
+5. Deploy. The first build takes a few minutes.
 
-Free hosting tiers go to sleep. Open the link a minute before a demo to wake it.
+The free tier puts an idle app to sleep. A visitor sees a "wake up" button and waits about 30 seconds, so open the link a minute before a demo.
+
+The same engine also has an HTTP API (`uvicorn app.main:app`) with a `Dockerfile` for container hosts. That is the integration surface for an email-ingest job or an ERP to push invoices and read decisions.
 
 ## Layout
 
@@ -69,8 +59,10 @@ app/
   match.py       vendor resolution, PO inference, line pairing
   pipeline.py    the 8 stages, the rulebook, the decision, vendor emails
   db.py          SQLite: vendor master, POs, PO ledger, runs, events
-  main.py        FastAPI: upload, live event stream (SSE), review, ledger, policy
-static/          UI (plain HTML/CSS/JS)
+  service.py     accept an invoice, review a hold, list samples (shared by both front ends)
+  main.py        HTTP API (FastAPI): upload, event stream, review, ledger, policy
+streamlit_app.py the hosted UI: overview, process, live run view, review queue, PO ledger, rulebook
+static/          original web UI served by the HTTP API
 data/            vendors.csv, purchase_orders.csv, samples/, robustness/
 scripts/         make_samples.py, run_scenarios.py
 ```

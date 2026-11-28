@@ -54,8 +54,8 @@ The model reports and the code derives. Because the model never fills a missing 
 | **Every invoice ends in a decision** | Errors become a HOLD with the reason (`SYSTEM_ERROR`, `EXTRACTION_FAILED`, `NOT_AN_INVOICE`). Nothing is silently dropped. |
 | **Single worker, first-in-first-out queue** | Invoices against the same PO must be checked in arrival order against an up-to-date ledger. One writer means no race conditions on the ledger. |
 | **SQLite** | One process and one writer. Zero setup to demo, and the whole audit trail can be queried with SQL. |
-| **Server-sent events for the live view, replayed from the start** | Opening a finished run and watching a live one render identically. A refresh mid-run loses nothing. |
-| **Plain HTML/JS UI, no build step, one container** | Nothing to break between now and the demo. Deploys anywhere Docker runs. |
+| **Every stage is written to an event table as it completes; the live view reads that table** | Opening a finished run and watching a live one render identically. A refresh mid-run loses nothing, and the event table is the audit trail. |
+| **Streamlit UI on a shared engine; the HTTP API stays** | Streamlit Community Cloud gives a free public link straight from GitHub with the key held as a secret. The engine (`app/`) knows nothing about the UI: `service.py` holds the intake and review rules, so the Streamlit app and the HTTP API cannot drift apart. The API is the integration surface for email ingest or an ERP. |
 
 ### Reading the invoice
 | Decision | Reason |
@@ -125,7 +125,7 @@ Robustness: a phone photo of an invoice (caught as a duplicate across formats), 
 
 ## 8. Demo runbook
 
-**Before the call:** open the app, click **Reset demo data** in the sidebar, and keep the **Process invoice** page open.
+**Before the call:** open https://veersinghzamp.streamlit.app a minute early (free apps sleep when idle), click **Reset demo data** in the sidebar, and keep the **Process invoice** page open.
 
 **5-minute video script**
 1. *(0:00)* "AP gets hundreds of invoices. The expensive mistakes are the ones that look fine. AI reads, code decides." Show the **Rulebook** for 10 seconds.
