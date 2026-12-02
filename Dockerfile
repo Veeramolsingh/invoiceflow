@@ -1,6 +1,6 @@
 FROM python:3.11-slim
 
-# Run as a non-root user (uid 1000): required by Hugging Face Spaces, good practice everywhere.
+# Run as a non-root user (uid 1000).
 RUN useradd -m -u 1000 user
 USER user
 ENV HOME=/home/user PATH=/home/user/.local/bin:$PATH PYTHONUNBUFFERED=1
@@ -14,7 +14,7 @@ COPY --chown=user static ./static
 COPY --chown=user data ./data
 COPY --chown=user scripts ./scripts
 
-# Hosts inject PORT (Render, Railway); Hugging Face Spaces uses 7860.
+# Container hosts inject PORT; 7860 is the default.
 ENV PORT=7860
 EXPOSE 7860
 # GROQ_API_KEY comes from the host's secret settings at runtime, never baked into the image.

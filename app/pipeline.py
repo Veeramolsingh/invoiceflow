@@ -619,6 +619,23 @@ def _vendor_email(c: Ctx, items: list[dict]) -> dict | None:
     return {"to": to, "subject": subject, "body": body}
 
 
+def _group_reasons(issues: list[dict]) -> list[dict]:
+    """One entry per rule code (first occurrence keeps its wording); per-line detail stays in the stage trace."""
+    out, by_code = [], {}
+    for x in issues:
+        if x["code"] in by_code:
+            by_code[x["code"]]["count"] += 1
+            continue
+        r = {k: x.get(k) for k in ("code", "status", "title", "detail", "owner", "duplicate_of")}
+        r["count"] = 1
+        by_code[x["code"]] = r
+        out.append(r)
+    for r in out:
+        if r["count"] > 1:
+            r["title"] += f" (+{r['count'] - 1} more line{'s' if r['count'] > 2 else ''})"
+    return out
+
+
 def decide(c: Ctx) -> dict:
     rejects = sorted([x for x in c.checks if x["status"] == "reject"], key=lambda x: PRIORITY.get(x["code"], 99))
     holds = sorted([x for x in c.checks if x["status"] == "hold"], key=lambda x: PRIORITY.get(x["code"], 99))
@@ -665,7 +682,7 @@ def decide(c: Ctx) -> dict:
     result = {
         "decision": decision, "headline": headline, "explanation": explanation, "next_action": next_action,
         "owner": owner if decision != "APPROVED" else None,
-        "reasons": [{k: x.get(k) for k in ("code", "status", "title", "detail", "owner", "duplicate_of")} for x in issues],
+        "reasons": _group_reasons(issues),
         "passed": [x["title"] for x in c.checks if x["status"] == "pass"],
         "vendor_email": _vendor_email(c, issues) if decision != "APPROVED" else None,
         "payment": ({"amount": total, "due": str(due) if due else None,

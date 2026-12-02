@@ -384,7 +384,7 @@ async function rulesPage() {
     <div class="page-head"><div><h1>Rulebook</h1><p>Every rule the process applies, in plain language. The thresholds below are the exact values the code runs.</p></div></div>
     <div class="stack">
       <div class="card"><div class="card-head"><h2>How a decision is made</h2></div><div class="card-body">
-        <p style="margin-top:0">The AI model only <b>reads</b> the invoice. It turns the PDF into fields. Everything after that is fixed rules: same invoice + same ledger = same decision, every time.</p>
+        <p style="margin-top:0">The AI model only <b>reads</b> the invoice. It turns the PDF into fields. Everything after that is fixed rules: the same invoice data and the same ledger always give the same decision.</p>
         <ul style="margin:0;padding-left:18px;color:var(--text-2)">
           <li><b>Rejected</b> only on facts: a confirmed duplicate, a vendor we have never onboarded or have blocked, or a file that cannot be opened. Nothing fuzzy ever rejects.</li>
           <li><b>On hold</b> whenever anything needs judgement, routed to the person who can resolve it (Treasury, the buyer, AP, or the vendor).</li>

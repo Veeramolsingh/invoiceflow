@@ -32,6 +32,8 @@ This resets the data and runs all 15 test documents through the real pipeline, w
 
 `python scripts/test_duplicates.py` runs 14 fast unit tests of the same-amount rule (recurring bills versus re-sends) with no LLM calls.
 
+`python scripts/test_offline.py` runs the 10 demo invoices with the LLM deliberately unreachable: each must reach its designed decision from the verified extraction shipped in `data/extraction_cache.json`.
+
 The demo invoices were generated once by `scripts/make_samples.py`. Don't regenerate them: the offline extraction cache is keyed on their file hashes.
 
 ## Deploy (Streamlit Community Cloud, free)

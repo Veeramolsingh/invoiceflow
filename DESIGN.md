@@ -38,7 +38,7 @@ The LLM has exactly one job: **transcribe the document into a strict JSON schema
 
 | Why | What it buys |
 |---|---|
-| A payment decision must be explainable and repeatable | Same invoice + same ledger state = same decision, every time. Each outcome carries a reason code. |
+| A payment decision must be explainable and repeatable | Same extracted fields + same ledger state = same decision, every time. Each outcome carries a reason code. The only non-deterministic step is the read, and that is verified (grounding, arithmetic) before any rule uses it. |
 | LLMs are excellent at reading messy layouts and poor at guaranteeing arithmetic or policy | Each tool does what it is reliable at. |
 | Auditors ask "why was this paid?" | The answer is a rule in the Rulebook, not "the model thought so". |
 
@@ -63,10 +63,10 @@ The model reports and the code derives. Because the model never fills a missing 
 | **Two routes.** Text-layer PDFs go to a text model (`gpt-oss-120b`); scans and photos go to a vision model (`qwen3.8-27b`). | A text layer has exact characters, so sending pixels would only add cost and the chance of misreading. A scan has no characters, so it needs vision. |
 | **Fallback chain:** text model → second text model (`gpt-oss-20b`) → vision model → cached extraction of the identical file | On Groq, each model has its own rate budget, so the backup is a real second lane. Every fallback is labelled in the trace. |
 | **On a rate limit (429), switch to the backup if the wait is over 3 seconds** | Faster than waiting, and it keeps runs moving during a live demo. |
-| **Strict JSON schema, temperature 0, fixed seed** | The output always has the expected structure, and repeat runs are stable (13/13 across repeated passes). |
+| **Strict JSON schema, temperature 0, fixed seed** | The output always has the expected structure, and repeat runs are stable: the full 15-document suite gives the same decisions on repeated passes. |
 | **Grounding check:** invoice number, PO, tax ID, bank details and total must appear verbatim in the PDF text layer | Catches any model misread or hallucination on text PDFs (`IDENTIFIER_NOT_IN_TEXT` → hold). |
 | **Confidence comes from verification, not from the model's opinion of itself** | Self-reported LLM confidence is not reliable. Re-multiplying lines, re-adding totals and grounding are. |
-| **Scan-aware tax-ID check** | A text layer never misreads; vision misreads single characters. One digit off on an image route is a read error (non-blocking warning). Any difference on a text PDF is held for Treasury. |
+| **Scan-aware tax-ID check** | A text layer holds exact characters (and the grounding check catches a mis-transcription), while vision misreads single characters. One digit off on an image route is a read error (non-blocking warning). Any difference on a text PDF is held for Treasury. |
 
 ### Rules
 | Decision | Reason |
@@ -140,7 +140,9 @@ Robustness: a phone photo of an invoice (caught as a duplicate across formats), 
 6. *(4:15)* Run `06`: scan, no PO, tax-inclusive. Show the candidate table and click **Confirm PO-4507 & approve** with a note. Open **PO ledger**: 11/12.
 7. *(4:45)* Overview: straight-through rate, review queue with owners. Done.
 
-**Live interview:** same order. If Groq is slow, the trace shows the fallback model taking over; point at it as a feature. If the network dies, re-running a sample uses the cached extraction of that exact file, clearly labelled.
+**Live interview:** same order, after **Reset demo data** (running the same file twice is rejected as an identical duplicate, by design). If Groq is slow, the trace shows the backup model taking over; point at it as a feature. If Groq is down, the demo invoices still run from a stored, verified reading of each exact file, labelled "cache" in the Extract stage (`scripts/test_offline.py` proves this with an invalid key).
+
+The demo data lives on the app server. The free Streamlit app resets it whenever it restarts or wakes from sleep, which is harmless: the vendor master and POs reload from `data/`.
 
 ## 9. Questions you'll likely get
 
@@ -149,5 +151,8 @@ Robustness: a phone photo of an invoice (caught as a duplicate across formats), 
 - **"What if the model hallucinates a PO number?"** It must exist, belong to this vendor and be open. On text PDFs it must also appear in the document text. Otherwise the invoice is held.
 - **"Why hold the inferred PO instead of auto-approving at 0.85?"** Control design. The vendor didn't cite it, so a person confirms it. It costs one click, and the system has already done the 5 minutes of searching.
 - **"Why is the price-variance invoice also over the PO amount?"** Same root cause, two independent checks. The headline is the root cause (unit price), ranked by rule priority.
-- **"What happens at 10,000 invoices a month?"** Paid model tier, parallel workers with per-PO locks, Postgres, a mailbox adapter. The rules engine is already O(1) per invoice and runs in milliseconds.
+- **"What happens at 10,000 invoices a month?"** Paid model tier, parallel workers with per-PO locks, Postgres, a mailbox adapter. The rules take milliseconds per invoice (the LLM read is the only slow step); at that volume the duplicate lookup becomes an indexed query instead of a scan of the vendor's history.
+- **"What if I upload one of my own invoices?"** The read will work (open the Extract stage to see the fields), and the decision will most likely be **rejected: vendor not onboarded**, because your vendor is not in this company's vendor master. That is the correct AP control, not a failure: unonboarded vendors are never paid.
+- **"Your test invoices are synthetic."** The brief says to create them. They cover 5 vendor layouts, text PDFs, two degraded scans and a phone photo, and every one is built to exercise a specific rule. The robustness set adds a non-invoice and a corrupt file.
+- **"How do you know it works?"** Three test scripts: `run_scenarios.py` (15 documents through the real pipeline with real LLM calls, decisions and reason codes asserted), `test_duplicates.py` (14 cases of the same-amount rule, no LLM), `test_offline.py` (all 10 demo invoices with the LLM unreachable).
 - **"What would you build next?"** 3-way match with goods receipts, partial approval and credit notes, and learning vendor-specific line mappings from reviewer confirmations.

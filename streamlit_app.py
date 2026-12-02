@@ -89,7 +89,8 @@ def when(iso: str | None, seconds=False) -> str:
     if not iso:
         return "—"
     d = datetime.fromisoformat(iso).astimezone()
-    return d.strftime("%b %d, %I:%M:%S %p" if seconds else "%b %d, %I:%M %p")
+    tz = d.tzname() or ""
+    return d.strftime("%b %d, %I:%M:%S %p" if seconds else "%b %d, %I:%M %p") + (f" {tz}" if 0 < len(tz) <= 5 else "")
 
 
 def md(s) -> str:
@@ -196,7 +197,8 @@ def checks_html(checks: list[dict]) -> str:
     out = []
     for c in checks:
         owner = f" · Owner: {esc(c['owner'])}" if c.get("owner") and c["status"] in ("hold", "reject") else ""
-        dup = f" · duplicate of run <span class='code'>{esc(c['duplicate_of'])}</span>" if c.get("duplicate_of") else ""
+        dup = (f' · <a href="?run={esc(c["duplicate_of"])}" target="_self">open the earlier invoice →</a>'
+               if c.get("duplicate_of") else "")
         detail = f'<div class="cd">{esc(c["detail"])}</div>' if c.get("detail") else ""
         out.append(f'<li class="check {c["status"]}"><span class="ci">{CHECK_ICON.get(c["status"], "•")}</span><div>'
                    f'<div class="ct">{esc(c["title"])}</div>{detail}'
@@ -637,7 +639,8 @@ def page_rules():
     with st.container(border=True):
         st.markdown("""
 **How a decision is made.** The AI model only **reads** the invoice: it turns the document into fields.
-Everything after that is fixed rules, so the same invoice + the same ledger always gives the same decision.
+Everything after that is fixed rules: the same invoice data and the same ledger always give the same decision,
+and every outcome has a reason code you can look up below.
 
 - **Rejected** only on facts: a confirmed duplicate, a vendor we have never onboarded or have blocked, or a file that cannot be opened. Nothing fuzzy ever rejects.
 - **On hold** whenever anything needs judgement, routed to the person who can resolve it (Treasury, the buyer, AP or the vendor).
